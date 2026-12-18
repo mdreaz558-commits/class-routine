@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>দৈনিক ক্লাস রুটিন জেনারেটর</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --accent: #0369a1;
+      --accent-soft: #e0f2fe;
+      --amber: #92400e;
+      --amber-soft: #fef3c7;
+      --orange: #c2410c;
+      --orange-soft: #fff7ed;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+      --routine-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ফিক্সড নির্মাতা পরিচয় ব্যানার (ফাইলে ঢুকলেই চোখে পড়বে) */
+    .creator-top-banner {
+      background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      padding: 8px 12px;
+      font-size: 13px;
+      text-align: center;
+      border-bottom: 2px solid #14b8a6;
+    }
+
+    .creator-top-banner strong {
+      color: #5eead4;
+    }
+
+    .creator-top-banner a {
+      color: #38bdf8;
+      font-weight: 700;
+      text-decoration: underline;
+      margin-left: 4px;
+      word-break: break-all;
+    }
+
+    /* হেডার */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #0e7490 60%, #134e4a 100%);
+      color: #ffffff;
+      padding: 14px 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(19px, 2.8vw, 25px);
+      font-weight: 700;
+    }
+
+    .hero p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #86efac;
+      white-space: nowrap;
+    }
+
+    .status-pill.has-conflict {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    /* স্টিকি টপ নেভিগেশন বার */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      padding: 8px 10px;
+    }
+
+    .sticky-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .sticky-nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.home-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .nav-btn.home-btn.active {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    /* মূল কন্টেইনার */
+    .container {
+      max-width: 1200px;
+      margin: 14px auto 24px;
+      padding: 0 12px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* হোম পেজের স্পষ্ট ইনপুট কার্ড */
+    .entry-box {
+      background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 100%);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .entry-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .entry-grid {
+        grid-template-columns: 1.25fr 1fr 1fr;
+      }
+    }
+
+    .entry-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .entry-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .input-card {
+      background: #ffffff;
+      border: 1.5px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .input-card label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 7px;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 9px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-btn:active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    input[type="number"] {
+      font-weight: 700;
+      text-align: center;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
+    }
+
+    .helper-text {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* শাখা ও পিরিয়ড গ্রিড */
+    .branch-section-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .branch-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .branch-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .grade-input-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+    }
+
+    .grade-input-box .g-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .grade-input-box label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 4px 0 2px;
+    }
+
+    .grade-input-box select {
+      min-height: 40px;
+      padding: 4px 8px;
+      font-size: 13.5px;
+    }
+
+    /* বাটন */
+    .btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-generate {
+      width: 100%;
+      font-size: 16.5px;
+      min-height: 52px;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .school-banner {
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 8px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .school-banner h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .school-banner p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .conflict-alert {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1.5px solid #f87171;
+      color: var(--danger);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .conflict-alert.show {
+      display: block;
+    }
+
+    /* টেবিল ও কাস্টম ফন্ট */
+    .routine-font-scope {
+      font-family: var(--routine-font);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 6px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    td.grade-cell {
+      background: #f8fafc;
+      font-weight: 700;
+      text-align: left;
+      padding-left: 10px;
+      white-space: nowrap;
+    }
+
+    td.editable-cell {
+      cursor: pointer;
+    }
+
+    td.editable-cell:hover {
+      background: var(--accent-soft);
+    }
+
+    td.conflict-cell {
+      background: var(--danger-soft) !important;
+      border: 2px solid var(--danger) !important;
+      color: var(--danger);
+    }
+
+    td.repeat-cell {
+      background: var(--orange-soft) !important;
+      border: 2px dashed var(--orange) !important;
+    }
+
+    .subj-badge {
+      display: inline-block;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+
+    .integrated-pill {
+      display: block;
+      margin-top: 3px;
+      padding: 3px 5px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      border: 1px dashed #f59e0b;
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .teacher-name {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .conflict-cell .teacher-name {
+      color: var(--danger);
+    }
+
+    .empty-cell {
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .flag-tag {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+
+    .flag-tag.repeat {
+      color: var(--orange);
+    }
+
+    .note-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: var(--amber);
+      font-size: 13px;
+    }
+
+    /* শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট */
+    .teacher-note-section {
+      margin-top: 16px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .teacher-note-section h3 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: var(--primary-dark);
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 6px;
+    }
+
+    .break-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      margin: 2px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* সেটিংস ও FAQ */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .settings-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .box h3 {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .checkbox-row input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .faq-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      background: #f8fafc;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .faq-ans {
+      display: none;
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .faq-item.open .faq-ans {
+      display: block;
+    }
+
+    /* ফিক্সড ফুটার ক্রেডিট */
+    .app-footer {
+      max-width: 1200px;
+      margin: 0 auto 28px;
+      padding: 12px 14px;
+      text-align: center;
+      background: #ffffff;
+      border: 1.5px solid #99f6e4;
+      border-radius: 12px;
+      font-size: 13.5px;
+      color: #0f172a;
+      box-shadow: var(--shadow);
+    }
+
+    .app-footer a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* মডাল ও টোস্ট */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 1200;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* A4 ল্যান্ডস্কেপ প্রিন্ট — আলাদা ২টি পেজ */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: var(--routine-font) !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .container {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .panel {
+        display: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      #panel-home {
+        display: block !important;
+      }
+      .table-wrap {
+        border: none !important;
+        overflow: visible !important;
+      }
+      table {
+        min-width: 0 !important;
+        width: 100% !important;
+        font-family: var(--routine-font) !important;
+      }
+      th,
+      td {
+        border: 1px solid #000000 !important;
+        padding: 4px 3px !important;
+        font-size: 10.5px !important;
+      }
+      .subj-badge {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .integrated-pill {
+        background: none !important;
+        border: none !important;
+        color: #000000 !important;
+        font-size: 8.5px !important;
+      }
+      .teacher-name {
+        color: #000000 !important;
+      }
+      .flag-tag {
+        display: none !important;
+      }
+      .note-box {
+        background: none !important;
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+        font-size: 10px !important;
+        padding: 6px 8px !important;
+      }
+      .print-sign {
+        display: flex !important;
+        justify-content: space-between;
+        margin-top: 28px;
+        padding: 0 24px;
+        font-weight: 700;
+        font-size: 12px;
+      }
+      /* পেজ ২: শিক্ষকভিত্তিক নোট আলাদা পেজে */
+      .print-page-break {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      .teacher-note-section {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin-top: 0 !important;
+      }
+      .teacher-note-section h3 {
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+        font-size: 14px !important;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ফিক্সড নির্মাতা পরিচয় ব্যানার (ফাইলে ঢুকলেই চোখে পড়বে) -->
+  <div class="creator-top-banner no-print">
+    <strong>এই ফাইলটি তৈরি করেছেন:</strong> হাসান মাহমুদ, সহকারী শিক্ষক, দক্ষিণ চাঁদখালী সরকারি প্রাথমিক বিদ্যালয়, সদর, লক্ষ্মীপুর।
+    | ফেসবুক লিংক:
+    <a href="https://www.facebook.com/mahmudbdlp" target="_blank" rel="noopener noreferrer">https://www.facebook.com/mahmudbdlp</a>
+  </div>
+
+  <!-- হেডার -->
+  <header class="hero no-print">
+    <div class="hero-inner">
+      <div>
+        <h1>দৈনিক ক্লাস রুটিন জেনারেটর</h1>
+        <p>বাংলাদেশ সরকারি প্রাথমিক বিদ্যালয়ের জন্য সহজ, দ্রুতগতির ও প্রিসেট-মুক্ত অফলাইন রুটিন অ্যাপ</p>
+      </div>
+      <div id="topStatusPill" class="status-pill">✓ কনফ্লিক্ট: ০ টি</div>
+    </div>
+  </header>
+
+  <!-- স্টিকি টপ নেভিগেশন বার -->
+  <nav class="sticky-nav no-print" aria-label="প্রধান মেনু">
+    <div class="sticky-nav-inner">
+      <button type="button" id="nav-home" class="nav-btn home-btn active" onclick="goHome()">🏠 হোম পেজ</button>
+      <button type="button" id="nav-routine" class="nav-btn" onclick="goToRoutine()">📅 রুটিন ভিউ</button>
+      <button type="button" id="nav-teachers" class="nav-btn" onclick="switchTab('teachers')">👨‍🏫 শিক্ষক ও নোট</button>
+      <button type="button" id="nav-settings" class="nav-btn" onclick="switchTab('settings')">⚙️ নিয়ম ও ফন্ট</button>
+      <button type="button" id="nav-faq" class="nav-btn" onclick="switchTab('faq')">❓ ব্যবহার বিধি ও FAQ</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- হোম পেজ + রুটিন ভিউ (প্রিন্টে ২টি আলাদা পেজ) -->
+    <section id="panel-home" class="panel active">
+      <!-- প্রিসেট-মুক্ত স্পষ্ট ইনপুট সেকশন -->
+      <div class="entry-box no-print">
+        <div class="entry-grid">
+          <div class="input-card">
+            <label for="schoolNameHomeInput">বিদ্যালয়ের নাম</label>
+            <input type="text" id="schoolNameHomeInput" placeholder="যেমন: আদর্শ সরকারি প্রাথমিক বিদ্যালয়" oninput="onSchoolNameInput(this.value)" />
+            <p class="helper-text">রুটিন ও PDF প্রিন্টে এই নামটি সবার ওপরে দেখাবে।</p>
+          </div>
+
+          <div class="input-card">
+            <label for="teacherCountInput">আপনার বিদ্যালয়ের শিক্ষক সংখ্যা লিখুন</label>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" aria-label="শিক্ষক কমান" onclick="stepTeachers(-1)">−</button>
+              <input type="number" id="teacherCountInput" min="5" max="20" inputmode="numeric" onchange="onMainInputChange()" />
+              <button type="button" class="step-btn" aria-label="শিক্ষক বাড়ান" onclick="stepTeachers(1)">+</button>
+            </div>
+            <p class="helper-text">৫ থেকে ২০ জন পর্যন্ত (ডিফল্ট: ৮ জন)।</p>
+          </div>
+
+          <div class="input-card">
+            <label for="shiftSelect">শিফট নির্বাচন করুন</label>
+            <select id="shiftSelect" onchange="onShiftChange()">
+              <option value="single">১ শিফট (১ম–২য়: ৪ পিরিয়ড, ৩য়–৫ম: ৬ পিরিয়ড)</option>
+              <option value="double">২ শিফট (১ম–২য়: ৩ পিরিয়ড, ৩য়–৫ম: ৬ পিরিয়ড)</option>
+            </select>
+            <p class="helper-text">২ শিফট হলে ১ম–২য় শ্রেণি স্বয়ংক্রিয়ভাবে ৩ পিরিয়ড হয় (বদলানো যাবে)।</p>
+          </div>
+        </div>
+
+        <div class="entry-grid-2">
+          <div class="input-card">
+            <label for="preModeHomeSelect">প্রাক-প্রাথমিক শিক্ষকের নিয়ম</label>
+            <select id="preModeHomeSelect" onchange="onPreModeChange(this.value)">
+              <option value="3_consecutive">ক. প্রাক-প্রাথমিকে টানা ৩ পিরিয়ড</option>
+              <option value="2_plus_upper">খ. প্রাক-প্রাথমিকে ২ পিরিয়ড + উচ্চ শ্রেণিতে ক্লাস</option>
+              <option value="none">গ. আলাদা প্রাক-প্রাথমিক শিক্ষক নেই</option>
+            </select>
+          </div>
+
+          <div class="input-card">
+            <label for="hmMaxHomeSelect">প্রধান শিক্ষকের ক্লাস নিয়ম</label>
+            <select id="hmMaxHomeSelect" onchange="onHmMaxChange(this.value)">
+              <option value="2">সর্বোচ্চ ২টি ক্লাস (১ম ও শেষ পিরিয়ড)</option>
+              <option value="1">সর্বোচ্চ ১টি ক্লাস (১ম পিরিয়ড)</option>
+              <option value="0">ক্লাস থেকে অব্যাহতি (০টি ক্লাস)</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="branch-section-title">বিদ্যালয়ের কোন ক্লাশে কত শাখা লিখুন (০ থেকে ৩টি শাখা, প্রয়োজনে পিরিয়ড সংখ্যাও বদলাতে পারবেন):</p>
+        <div id="gradeGrid" class="branch-grid"></div>
+
+        <button type="button" class="btn btn-primary btn-generate" onclick="generateAndShow()">⚡ রুটিন তৈরি করুন</button>
+      </div>
+
+      <!-- টুলবার -->
+      <div id="routineAnchor" class="toolbar no-print">
+        <div style="font-size:13.5px; color:var(--muted); font-weight:600;">
+          💡 রুটিনের যেকোনো ঘরে ক্লিক করে বিষয় বা শিক্ষক বদলাতে পারবেন।
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-accent" onclick="safePrint()">🖨️ প্রিন্ট / PDF সেভ</button>
+          <button type="button" class="btn btn-primary" onclick="downloadPrintableFile()">📥 প্রিন্ট ফাইল ডাউনলোড (PDF)</button>
+          <button type="button" class="btn btn-outline" onclick="openResetModal()">রিসেট</button>
+        </div>
+      </div>
+
+      <!-- কনফ্লিক্ট ও পুনরাবৃত্তি সতর্কবার্তা -->
+      <div id="conflictBanner" class="conflict-alert no-print"></div>
+
+      <!-- PDF পেজ ১: মূল রুটিন -->
+      <div class="pdf-page-1">
+        <div class="school-banner routine-font-scope">
+          <h2 id="bannerSchoolName">সরকারি প্রাথমিক বিদ্যালয়</h2>
+          <p><strong>দৈনিক ক্লাস রুটিন</strong> — শিক্ষাবর্ষ: <span id="bannerYear">২০২৬</span> (<span id="bannerShift">১ শিফট</span>)</p>
+        </div>
+
+        <div class="table-wrap routine-font-scope">
+          <table id="routineTable"></table>
+        </div>
+
+        <div id="integratedFooterNote" class="note-box routine-font-scope"></div>
+
+        <div class="print-only print-sign routine-font-scope">
+          <div>রুটিন প্রস্তুতকারক</div>
+          <div>প্রধান শিক্ষকের স্বাক্ষর ও সিল</div>
+        </div>
+      </div>
+
+      <!-- PDF পেজ ২: শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট (আলাদা পেজ) -->
+      <div id="teacherNoteSection" class="teacher-note-section print-page-break routine-font-scope">
+        <div class="print-only school-banner">
+          <h2 id="bannerSchoolNamePage2">সরকারি প্রাথমিক বিদ্যালয়</h2>
+          <p><strong>শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট</strong> — শিক্ষাবর্ষ: <span id="bannerYearPage2">২০২৬</span> (<span id="bannerShiftPage2">১ শিফট</span>)</p>
+        </div>
+        <h3>👨‍🏫 শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট</h3>
+        <div class="table-wrap">
+          <table id="teacherNotesPrintTable"></table>
+        </div>
+        <div class="print-only print-sign routine-font-scope">
+          <div>রুটিন প্রস্তুতকারক</div>
+          <div>প্রধান শিক্ষকের স্বাক্ষর ও সিল</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ট্যাব: শিক্ষক ও নোট -->
+    <section id="panel-teachers" class="panel no-print">
+      <div style="margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px; color:var(--primary-dark);">👨‍🏫 শিক্ষক তালিকা, পিরিয়ড নোট ও বিরতির হিসাব</h3>
+        <p style="margin:2px 0 0; font-size:13px; color:var(--muted);">যেকোনো শিক্ষকের নাম বদলালে তা সাথে সাথে রুটিন, PDF নোট এবং ব্রাউজারে সেভ হয়ে যাবে।</p>
+      </div>
+      <div class="table-wrap">
+        <table id="teachersTable"></table>
+      </div>
+    </section>
+
+    <!-- ট্যাব: নিয়ম ও ফন্ট -->
+    <section id="panel-settings" class="panel no-print">
+      <div class="settings-grid">
+        <div class="box">
+          <h3>বিদ্যালয়ের তথ্য ও সমন্বিত বিষয়</h3>
+          <div class="field">
+            <label for="schoolNameInput">বিদ্যালয়ের নাম</label>
+            <input type="text" id="schoolNameInput" placeholder="যেমন: আদর্শ সরকারি প্রাথমিক বিদ্যালয়" oninput="onSchoolNameInput(this.value)" />
+          </div>
+          <div class="field">
+            <label for="academicYearInput">শিক্ষাবর্ষ</label>
+            <input type="text" id="academicYearInput" placeholder="যেমন: ২০২৬" oninput="onSettingsChange()" />
+          </div>
+          <div class="field">
+            <label for="integratedTextInput">১ম–২য় শ্রেণির ৪র্থ পিরিয়ডের সমন্বিত ও সহ-পাঠ্যক্রমিক বিষয়সমূহ</label>
+            <input type="text" id="integratedTextInput" oninput="onSettingsChange()" />
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>স্মার্ট লোড ব্যালেন্সিং ও কাস্টম ফন্ট</h3>
+          <div class="field">
+            <label for="preModeSelect">প্রাক-প্রাথমিক শিক্ষকের নিয়ম</label>
+            <select id="preModeSelect" onchange="onPreModeChange(this.value)">
+              <option value="3_consecutive">ক. প্রাক-প্রাথমিকে টানা ৩ পিরিয়ড</option>
+              <option value="2_plus_upper">খ. প্রাক-প্রাথমিকে ২ পিরিয়ড + উচ্চ শ্রেণিতে ক্লাস</option>
+              <option value="none">গ. আলাদা প্রাক-প্রাথমিক শিক্ষক নেই</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hmMaxSelect">প্রধান শিক্ষকের সর্বোচ্চ ক্লাস</label>
+            <select id="hmMaxSelect" onchange="onHmMaxChange(this.value)">
+              <option value="2">সর্বোচ্চ ২টি ক্লাস (১ম ও শেষ পিরিয়ড)</option>
+              <option value="1">সর্বোচ্চ ১টি ক্লাস (১ম পিরিয়ড)</option>
+              <option value="0">ক্লাস থেকে অব্যাহতি (০টি ক্লাস)</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkSmartPreLoad" onchange="onSettingsChange()" />
+            <span>প্রাক-প্রাথমিক শিক্ষককে সর্বোচ্চ পিরিয়ড থেকে বাঁচিয়ে রাখা (যদি মাত্র কয়েকজন শিক্ষক সর্বোচ্চ পিরিয়ড পান)</span>
+          </label>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+
+          <div class="field">
+            <label for="fontSelect">রুটিনের ফন্ট নির্বাচন করুন</label>
+            <select id="fontSelect" onchange="onFontChange()">
+              <option value="system">System Default (ডিফল্ট)</option>
+              <option value="NikoshBAN">নিকোশ বেন (NikoshBAN)</option>
+              <option value="SutonnyMJ">সুতুনি এমজি (SutonnyMJ)</option>
+              <option value="SutonnyOMJ">সুতুনি ওএমজি (SutonnyOMJ)</option>
+              <option value="Sonar Bangla">সোনার বাংলা (Sonar Bangla)</option>
+              <option value="Kalpurush">কালপুরুষ (Kalpurush)</option>
+              <option value="Noto Sans Bengali">নোটো স্যান্স বাংলা (Noto Sans Bengali)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="customFontInput">অথবা কাস্টম ফন্টের নাম লিখুন (ঐচ্ছিক)</label>
+            <input type="text" id="customFontInput" placeholder="যেমন: SolaimanLipi, AdorshoLipi" oninput="onFontChange()" />
+          </div>
+          <p class="helper-text">* কম্পিউটারে ফন্ট ইনস্টল থাকলে সরাসরি দেখাবে; মোবাইলে না থাকলে ফোনের ডিফল্ট বাংলা ফন্ট দেখাবে।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ট্যাব: ব্যবহার বিধি ও FAQ -->
+    <section id="panel-faq" class="panel no-print">
+      <h3 style="margin:0 0 10px; font-size:16.5px; color:var(--primary-dark);">ব্যবহার বিধি</h3>
+      <ol style="margin:0 0 16px; padding-left:20px; font-size:14px;">
+        <li>হোম পেজে বিদ্যালয়ের নাম, শিক্ষক সংখ্যা, শিফট এবং কোন ক্লাশে কত শাখা তা লিখে <strong>“⚡ রুটিন তৈরি করুন”</strong> বাটনে চাপ দিন।</li>
+        <li><strong>২ শিফটের ৩ পিরিয়ড নিয়ম:</strong> ২ শিফট নির্বাচন করলে ১ম ও ২য় শ্রেণি স্বয়ংক্রিয়ভাবে ৩ পিরিয়ডে চলে যায় (প্রয়োজনে বাড়ানো-কমানো যাবে)।</li>
+        <li><strong>১ম পিরিয়ডের নিয়ম:</strong> কোনো শ্রেণিতেই ১ম পিরিয়ডে ধর্ম, বিজ্ঞান বা বাংলাদেশ ও বিশ্বপরিচয় থাকবে না—শুধু বাংলা, ইংরেজি বা গণিত থাকবে।</li>
+        <li><strong>একই শাখায় পুনরাবৃত্তি রোধ:</strong> একজন শিক্ষক যেন একই শ্রেণির একই শাখায় একই দিনে একাধিকবার না যান—সেজন্য কঠোর নিয়ম যুক্ত আছে।</li>
+        <li><strong>আলাদা ২ পেজে PDF:</strong> প্রিন্ট বা ডাউনলোড করা PDF-এর ১ম পেজে মূল রুটিন এবং ২য় আলাদা পেজে সম্পূর্ণ <strong>শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট</strong> থাকবে।</li>
+      </ol>
+
+      <h3 style="margin:0 0 10px; font-size:16.5px; color:var(--primary-dark);">সাধারণ জিজ্ঞাসা (FAQ)</h3>
+      <div class="faq-item open">
+        <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+          <span>১. মোবাইলে PDF সেভ করতে কী করব?</span>
+          <span>▼</span>
+        </button>
+        <div class="faq-ans">প্রথমে <strong>‘🖨️ প্রিন্ট / PDF সেভ’</strong> বাটনে চাপ দিন। মোবাইল ব্রাউজারে সরাসরি প্রিন্ট কাজ না করলে পাশের <strong>‘📥 প্রিন্ট ফাইল ডাউনলোড (PDF)’</strong> বাটনে চাপ দিন—ডাউনলোড করা HTML ফাইলটি ওপেন করলেই আলাদা ২ পেজে A4 Landscape PDF সেভ করার অপশন পাবেন।</div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+          <span>২. লাল বা কমলা সতর্কতা দেখালে কী করব?</span>
+          <span>▼</span>
+        </button>
+        <div class="faq-ans">বাস্তবসম্মত শিক্ষক ও শাখা সংখ্যা দিন। শিক্ষক কম রেখে অনেকগুলো শাখা দিলে একই পিরিয়ডে ডাবল ক্লাস (লাল) বা একই শাখায় একই শিক্ষকের পুনরাবৃত্তি (কমলা) দেখাবে। চিহ্নিত ঘরে ক্লিক করে অন্য ফাঁকা শিক্ষককে বেছে নিলেই ঠিক হয়ে যাবে।</div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+          <span>৩. কাস্টম ফন্ট কি মোবাইলেও কাজ করবে?</span>
+          <span>▼</span>
+        </button>
+        <div class="faq-ans">কম্পিউটারে SutonnyMJ বা NikoshBAN ইনস্টল থাকলে সরাসরি ওই ফন্টেই দেখাবে। সাধারণ অ্যান্ড্রয়েড ফোনে ওই ফন্টগুলো ইনস্টল না থাকায় ফোন তার নিজস্ব ডিফল্ট বাংলা ফন্টে পরিষ্কারভাবে রুটিন দেখাবে।</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ফিক্সড ফুটার ক্রেডিট -->
+  <footer class="app-footer no-print">
+    <strong>এই ফাইলটি তৈরি করেছেন:</strong> হাসান মাহমুদ, সহকারী শিক্ষক, দক্ষিণ চাঁদখালী সরকারি প্রাথমিক বিদ্যালয়, সদর, লক্ষ্মীপুর।<br />
+    ফেসবুক লিংক: <a href="https://www.facebook.com/mahmudbdlp" target="_blank" rel="noopener noreferrer">https://www.facebook.com/mahmudbdlp</a>
+  </footer>
+
+  <!-- সেল এডিট মডাল -->
+  <div id="editModal" class="modal-bg no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="editModalTitle">পিরিয়ড সম্পাদনা</h3>
+      <div class="field">
+        <label for="editSubjectSelect">বিষয়</label>
+        <select id="editSubjectSelect"></select>
+      </div>
+      <div class="field">
+        <label for="editTeacherSelect">শিক্ষক</label>
+        <select id="editTeacherSelect"></select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()">বাতিল</button>
+        <button type="button" class="btn btn-primary" onclick="saveEditModal()">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- রিসেট মডাল -->
+  <div id="resetModal" class="modal-bg no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>সব তথ্য রিসেট করবেন?</h3>
+      <p style="margin:0; font-size:13.5px; color:var(--muted);">ব্রাউজারে সেভ করা সব তথ্য মুছে গিয়ে ডিফল্ট ৮ শিক্ষক মডেল চালু হবে।</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeResetModal()">বাতিল</button>
+        <button type="button" class="btn btn-danger" onclick="confirmReset()">হ্যাঁ, রিসেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast no-print"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "bd_primary_routine_hm_final_v4";
+      const DEFAULT_INTEGRATED = "ধর্মশিক্ষা, শিল্পকলা, সামাজিক বিজ্ঞান ও বিজ্ঞান (সমন্বিত), শারীরিক ও মানসিক স্বাস্থ্য";
+      const SYSTEM_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif';
+      const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      const ORDINALS = { 1: "১ম", 2: "২য়", 3: "৩য়", 4: "৪র্থ", 5: "৫ম", 6: "৬ষ্ঠ", 7: "৭ম", 8: "৮ম" };
+      const BRANCH_LETTERS = ["ক", "খ", "গ"];
+      const CORE_P1 = ["বাংলা", "ইংরেজি", "গণিত"];
+      const ALL_SUBJECTS = ["বাংলা", "ইংরেজি", "গণিত", "বিজ্ঞান", "বাংলাদেশ ও বিশ্বপরিচয়", "ধর্মশিক্ষা", "সমন্বিত ও সহ-পাঠ্যক্রমিক", "প্রাক-প্রাথমিক"];
+
+      const GRADES = [
+        { key: "pre", name: "প্রাক-প্রাথমিক", level: "pre" },
+        { key: "c1", name: "১ম শ্রেণি", level: "low" },
+        { key: "c2", name: "২য় শ্রেণি", level: "low" },
+        { key: "c3", name: "৩য় শ্রেণি", level: "high" },
+        { key: "c4", name: "৪র্থ শ্রেণি", level: "high" },
+        { key: "c5", name: "৫ম শ্রেণি", level: "high" }
+      ];
+
+      const toBn = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+      const toBnOrd = (n) => ORDINALS[n] || `${toBn(n)}তম`;
+      const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+      function makeTeachers(count, prev) {
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          if (prev && prev[i] && prev[i].name) {
+            list.push({ id: i, name: prev[i].name });
+          } else if (i === 0) {
+            list.push({ id: 0, name: "প্রধান শিক্ষক" });
+          } else if (i === 1) {
+            list.push({ id: 1, name: "সহকারী শিক্ষক ১ (প্রাক)" });
+          } else {
+            list.push({ id: i, name: `সহকারী শিক্ষক ${toBn(i)}` });
+          }
+        }
+        return list;
+      }
+
+      function defaultState() {
+        return {
+          schoolName: "সরকারি প্রাথমিক বিদ্যালয়",
+          academicYear: "২০২৬",
+          teacherCount: 8,
+          shiftMode: "single",
+          branches: { pre: 1, c1: 1, c2: 1, c3: 1, c4: 1, c5: 1 },
+          periods: { pre: 3, c1: 4, c2: 4, c3: 6, c4: 6, c5: 6 },
+          preMode: "2_plus_upper",
+          hmMax: 2,
+          smartPreLoad: true,
+          integratedText: DEFAULT_INTEGRATED,
+          fontChoice: "system",
+          customFontName: "",
+          teachers: makeTeachers(8, []),
+          routine: {}
+        };
+      }
+
+      let state = defaultState();
+      let editingCellKey = null;
+
+      function getActiveFontStack() {
+        const custom = String(state.customFontName || "").trim();
+        if (custom) return `"${custom.replace(/"/g, "")}", ${SYSTEM_FONT}`;
+        if (state.fontChoice && state.fontChoice !== "system") return `"${state.fontChoice}", ${SYSTEM_FONT}`;
+        return SYSTEM_FONT;
+      }
+
+      function applyFontVar() {
+        document.documentElement.style.setProperty("--routine-font", getActiveFontStack());
+      }
+
+      function notify(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function restore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.branches && saved.periods) {
+            state = Object.assign(defaultState(), saved);
+            state.branches = Object.assign({ pre: 1, c1: 1, c2: 1, c3: 1, c4: 1, c5: 1 }, saved.branches);
+            state.periods = Object.assign({ pre: 3, c1: 4, c2: 4, c3: 6, c4: 6, c5: 6 }, saved.periods);
+            state.teachers = makeTeachers(Math.max(5, Math.min(20, Number(state.teacherCount) || 8)), saved.teachers);
+          }
+        } catch (e) {
+          state = defaultState();
+        }
+      }
+
+      window.switchTab = function (name) {
+        ["home", "teachers", "settings", "faq"].forEach((t) => {
+          const panel = document.getElementById("panel-" + t);
+          if (panel) panel.classList.toggle("active", t === name);
+          const btn = document.getElementById("nav-" + t);
+          if (btn) btn.classList.toggle("active", t === name);
+        });
+        const rBtn = document.getElementById("nav-routine");
+        if (rBtn) rBtn.classList.remove("active");
+      };
+
+      window.goHome = function () {
+        switchTab("home");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window.goToRoutine = function () {
+        switchTab("home");
+        const el = document.getElementById("routineAnchor");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      window.toggleFaq = function (btn) {
+        const item = btn.closest(".faq-item");
+        if (item) item.classList.toggle("open");
+      };
+
+      window.onSchoolNameInput = function (val) {
+        state.schoolName = val;
+        const h = document.getElementById("schoolNameHomeInput");
+        const s = document.getElementById("schoolNameInput");
+        if (h && h.value !== val) h.value = val;
+        if (s && s.value !== val) s.value = val;
+        document.getElementById("bannerSchoolName").textContent = val || "সরকারি প্রাথমিক বিদ্যালয়";
+        document.getElementById("bannerSchoolNamePage2").textContent = val || "সরকারি প্রাথমিক বিদ্যালয়";
+        persist();
+      };
+
+      window.onPreModeChange = function (val) {
+        state.preMode = val;
+        runSolver();
+        persist();
+        renderAll();
+      };
+
+      window.onHmMaxChange = function (val) {
+        state.hmMax = Number(val) || 0;
+        runSolver();
+        persist();
+        renderAll();
+      };
+
+      window.stepTeachers = function (delta) {
+        const next = Math.max(5, Math.min(20, (Number(state.teacherCount) || 8) + delta));
+        state.teacherCount = next;
+        state.teachers = makeTeachers(next, state.teachers);
+        document.getElementById("teacherCountInput").value = next;
+        runSolver();
+        persist();
+        renderAll();
+        notify(`শিক্ষক সংখ্যা: ${toBn(next)} জন`);
+      };
+
+      window.onMainInputChange = function () {
+        const t = Math.max(5, Math.min(20, Number(document.getElementById("teacherCountInput").value) || 8));
+        state.teacherCount = t;
+        state.teachers = makeTeachers(t, state.teachers);
+        document.getElementById("teacherCountInput").value = t;
+        GRADES.forEach((g) => {
+          const bEl = document.getElementById("branch_" + g.key);
+          const pEl = document.getElementById("period_" + g.key);
+          if (bEl) state.branches[g.key] = Math.max(0, Math.min(3, Number(bEl.value) || 0));
+          if (pEl) state.periods[g.key] = Math.max(1, Math.min(8, Number(pEl.value) || 4));
+        });
+        persist();
+      };
+
+      window.onShiftChange = function () {
+        const shift = document.getElementById("shiftSelect").value;
+        state.shiftMode = shift;
+        if (shift === "double") {
+          state.periods.c1 = 3;
+          state.periods.c2 = 3;
+          state.periods.c3 = 6;
+          state.periods.c4 = 6;
+          state.periods.c5 = 6;
+          notify("২ শিফট চালু হয়েছে: ১ম–২য় শ্রেণিতে ৩ পিরিয়ড সেট করা হয়েছে");
+        } else {
+          state.periods.c1 = 4;
+          state.periods.c2 = 4;
+          state.periods.c3 = 6;
+          state.periods.c4 = 6;
+          state.periods.c5 = 6;
+          notify("১ শিফট চালু হয়েছে: ১ম–২য় শ্রেণিতে ৪ পিরিয়ড সেট করা হয়েছে");
+        }
+        runSolver();
+        persist();
+        renderAll();
+      };
+
+      window.onSettingsChange = function () {
+        state.academicYear = document.getElementById("academicYearInput").value;
+        state.integratedText = document.getElementById("integratedTextInput").value;
+        state.smartPreLoad = document.getElementById("chkSmartPreLoad").checked;
+        runSolver();
+        persist();
+        renderAll();
+      };
+
+      window.onFontChange = function () {
+        state.fontChoice = document.getElementById("fontSelect").value;
+        state.customFontName = document.getElementById("customFontInput").value;
+        applyFontVar();
+        persist();
+        notify("ফন্ট আপডেট হয়েছে");
+      };
+
+      window.generateAndShow = function () {
+        onMainInputChange();
+        runSolver();
+        persist();
+        renderAll();
+        notify("নতুন রুটিন তৈরি হয়েছে!");
+        goToRoutine();
+      };
+
+      function getSections() {
+        const secs = [];
+        GRADES.forEach((g) => {
+          const bCount = Math.max(0, Math.min(3, Number(state.branches[g.key]) || 0));
+          const pCount = Math.max(1, Math.min(8, Number(state.periods[g.key]) || 4));
+          for (let i = 0; i < bCount; i++) {
+            secs.push({
+              key: `${g.key}_${i}`,
+              gradeKey: g.key,
+              label: bCount > 1 ? `${g.name} (${BRANCH_LETTERS[i]})` : g.name,
+              level: g.level,
+              periods: pCount
+            });
+          }
+        });
+        return secs;
+      }
+
+      // ১ম পিরিয়ডে শুধু মূল বিষয় (বাংলা, ইংরেজি বা গণিত)
+      function buildSubjectsForSection(sec) {
+        if (sec.level === "pre") {
+          return new Array(sec.periods).fill("প্রাক-প্রাথমিক");
+        }
+        const core = CORE_P1.slice().sort(() => Math.random() - 0.5);
+        if (sec.level === "low") {
+          if (sec.periods <= 3) {
+            return core.slice(0, sec.periods);
+          }
+          const arr = [core[0], core[1], core[2], "সমন্বিত ও সহ-পাঠ্যক্রমিক"];
+          while (arr.length < sec.periods) arr.push("বাংলা");
+          return arr.slice(0, sec.periods);
+        }
+        const extras = ["বিজ্ঞান", "বাংলাদেশ ও বিশ্বপরিচয়", "ধর্মশিক্ষা", "বাংলা", "ইংরেজি", "গণিত", "সমন্বিত ও সহ-পাঠ্যক্রমিক"];
+        const rest = extras.slice(0, 3).sort(() => Math.random() - 0.5);
+        const list = [core[0], core[1], core[2], rest[0], rest[1], rest[2]];
+        while (list.length < sec.periods) {
+          list.push(extras[list.length % extras.length]);
+        }
+        return list.slice(0, sec.periods);
+      }
+
+      function slotKey(sec, pIdx) {
+        if (state.shiftMode === "double") {
+          const part = sec.level === "pre" || sec.level === "low" ? "M" : "A";
+          return `${part}_P${pIdx}`;
+        }
+        return `S_P${pIdx}`;
+      }
+
+      function runSolver() {
+        const sections = getSections();
+        const tCount = Math.max(5, Math.min(20, Number(state.teacherCount) || 8));
+        state.teachers = makeTeachers(tCount, state.teachers);
+
+        const maxP = sections.reduce((m, s) => Math.max(m, s.periods), 1);
+        const routine = {};
+        const busy = {};
+        const sectionTeachers = {};
+        const load = new Array(tCount).fill(0);
+
+        sections.forEach((sec) => {
+          sectionTeachers[sec.key] = new Set();
+        });
+
+        const isFree = (sk, tid) => !(busy[sk] && busy[sk].has(tid));
+        const hasTaughtSection = (secKey, tid) => sectionTeachers[secKey] && sectionTeachers[secKey].has(tid);
+        const occupy = (sk, secKey, tid) => {
+          if (!busy[sk]) busy[sk] = new Set();
+          busy[sk].add(tid);
+          if (sectionTeachers[secKey]) sectionTeachers[secKey].add(tid);
+        };
+
+        const subjectsMap = {};
+        sections.forEach((sec) => {
+          subjectsMap[sec.key] = buildSubjectsForSection(sec);
+        });
+
+        // ১. প্রধান শিক্ষকের ক্লাস
+        const hmTarget = Math.max(0, Math.min(2, Number(state.hmMax) || 0));
+        let hmDone = 0;
+        if (hmTarget > 0) {
+          const highSecs = sections.filter((s) => s.level === "high");
+          const pool = highSecs.length ? highSecs : sections;
+          for (let i = pool.length - 1; i >= 0 && hmDone < hmTarget; i--) {
+            const sec = pool[i];
+            const sk = slotKey(sec, 0);
+            const ck = `${sec.key}_0`;
+            if (!routine[ck] && isFree(sk, 0) && !hasTaughtSection(sec.key, 0)) {
+              routine[ck] = { subject: subjectsMap[sec.key][0], teacherId: 0 };
+              occupy(sk, sec.key, 0);
+              load[0]++;
+              hmDone++;
+            }
+          }
+          for (let i = pool.length - 1; i >= 0 && hmDone < hmTarget; i--) {
+            const sec = pool[i];
+            const last = sec.periods - 1;
+            const sk = slotKey(sec, last);
+            const ck = `${sec.key}_${last}`;
+            if (last > 0 && !routine[ck] && isFree(sk, 0) && !hasTaughtSection(sec.key, 0)) {
+              routine[ck] = { subject: subjectsMap[sec.key][last], teacherId: 0 };
+              occupy(sk, sec.key, 0);
+              load[0]++;
+              hmDone++;
+            }
+          }
+        }
+
+        // ২. প্রাক-প্রাথমিক শিক্ষকের নিয়ম
+        const hasPreTeacher = state.preMode !== "none" && tCount > 1;
+        if (hasPreTeacher) {
+          const maxPreP = state.preMode === "3_consecutive" ? 3 : 2;
+          sections.filter((s) => s.level === "pre").forEach((sec) => {
+            const lim = Math.min(maxPreP, sec.periods);
+            for (let p = 0; p < lim; p++) {
+              const sk = slotKey(sec, p);
+              const ck = `${sec.key}_${p}`;
+              if (!routine[ck] && isFree(sk, 1)) {
+                routine[ck] = { subject: subjectsMap[sec.key][p], teacherId: 1 };
+                occupy(sk, sec.key, 1);
+                load[1]++;
+              }
+            }
+          });
+        }
+
+        // ৩. বাকি পিরিয়ড বণ্টন (কঠোরভাবে একই শ্রেণির একই শাখায় পুনরাবৃত্তি এড়িয়ে)
+        const smartPre = !!state.smartPreLoad && hasPreTeacher;
+        for (let p = 0; p < maxP; p++) {
+          for (const sec of sections) {
+            if (p >= sec.periods) continue;
+            const ck = `${sec.key}_${p}`;
+            if (routine[ck]) continue;
+
+            const sk = slotKey(sec, p);
+            const subj = subjectsMap[sec.key][p];
+            const free = [];
+            for (let tid = 1; tid < tCount; tid++) {
+              if (isFree(sk, tid)) free.push(tid);
+            }
+            if (free.length === 0 && hmTarget > 0 && load[0] < hmTarget && isFree(sk, 0)) {
+              free.push(0);
+            }
+
+            if (free.length > 0) {
+              const uniqueFree = free.filter((tid) => !hasTaughtSection(sec.key, tid));
+              const candidates = uniqueFree.length > 0 ? uniqueFree : free;
+              candidates.sort((a, b) => {
+                if (load[a] !== load[b]) return load[a] - load[b];
+                if (smartPre) {
+                  if (a === 1 && b !== 1) return 1;
+                  if (b === 1 && a !== 1) return -1;
+                }
+                return 0;
+              });
+              const chosen = candidates[0];
+              routine[ck] = { subject: subj, teacherId: chosen };
+              occupy(sk, sec.key, chosen);
+              load[chosen]++;
+            } else {
+              let fallback = tCount > 1 ? 1 : 0;
+              for (let tid = 1; tid < tCount; tid++) {
+                const fHas = hasTaughtSection(sec.key, fallback) ? 1 : 0;
+                const tHas = hasTaughtSection(sec.key, tid) ? 1 : 0;
+                if (tHas < fHas || (tHas === fHas && load[tid] < load[fallback])) {
+                  fallback = tid;
+                }
+              }
+              routine[ck] = { subject: subj, teacherId: fallback };
+              if (sectionTeachers[sec.key]) sectionTeachers[sec.key].add(fallback);
+              load[fallback]++;
+            }
+          }
+        }
+
+        // ৪. স্মার্ট লোড ব্যালেন্সিং ফাইন-টিউন
+        if (smartPre && tCount > 2) {
+          const maxL = Math.max.apply(null, load);
+          const minL = Math.min.apply(null, load);
+          const atMax = load.filter((x) => x === maxL).length;
+          if (maxL > minL && atMax < tCount && load[1] === maxL) {
+            for (const sec of sections) {
+              if (sec.level === "pre") continue;
+              for (let p = 0; p < sec.periods; p++) {
+                const ck = `${sec.key}_${p}`;
+                const cell = routine[ck];
+                if (!cell || cell.teacherId !== 1) continue;
+                const sk = slotKey(sec, p);
+                for (let alt = 2; alt < tCount; alt++) {
+                  if (load[alt] < maxL && isFree(sk, alt) && !hasTaughtSection(sec.key, alt)) {
+                    busy[sk].delete(1);
+                    occupy(sk, sec.key, alt);
+                    cell.teacherId = alt;
+                    load[1]--;
+                    load[alt]++;
+                    break;
+                  }
+                }
+                if (load[1] < maxL) break;
+              }
+              if (load[1] < maxL) break;
+            }
+          }
+        }
+
+        state.routine = routine;
+      }
+
+      function analyzeRoutine() {
+        const sections = getSections();
+        const buckets = {};
+        const secTeacherBuckets = {};
+        const tBusy = {};
+        const tCounts = {};
+        const tDetails = {};
+        const maxP = sections.reduce((m, s) => Math.max(m, s.periods), 1);
+
+        state.teachers.forEach((t) => {
+          tBusy[t.id] = new Set();
+          tCounts[t.id] = 0;
+          tDetails[t.id] = [];
+        });
+
+        for (let p = 0; p < maxP; p++) {
+          sections.forEach((sec) => {
+            if (p >= sec.periods) return;
+            const ck = `${sec.key}_${p}`;
+            const cell = state.routine[ck];
+            if (!cell) return;
+            const sk = slotKey(sec, p);
+            const bk = `${sk}__${cell.teacherId}`;
+            if (!buckets[bk]) buckets[bk] = [];
+            buckets[bk].push(ck);
+
+            // প্রাক-প্রাথমিক বাদে একই শ্রেণির একই শাখায় পুনরাবৃত্তি যাচাই
+            if (sec.level !== "pre") {
+              const sbk = `${sec.key}__${cell.teacherId}`;
+              if (!secTeacherBuckets[sbk]) secTeacherBuckets[sbk] = [];
+              secTeacherBuckets[sbk].push(ck);
+            }
+
+            if (tBusy[cell.teacherId]) {
+              tBusy[cell.teacherId].add(p);
+              tCounts[cell.teacherId]++;
+              tDetails[cell.teacherId].push({
+                period: p + 1,
+                gradeLabel: sec.label,
+                subject: cell.subject
+              });
+            }
+          });
+        }
+
+        const conflicts = new Set();
+        let conflictTotal = 0;
+        Object.values(buckets).forEach((arr) => {
+          if (arr.length > 1) {
+            conflictTotal += arr.length - 1;
+            arr.forEach((k) => conflicts.add(k));
+          }
+        });
+
+        const repeats = new Set();
+        let repeatTotal = 0;
+        Object.values(secTeacherBuckets).forEach((arr) => {
+          if (arr.length > 1) {
+            repeatTotal += arr.length - 1;
+            arr.forEach((k) => repeats.add(k));
+          }
+        });
+
+        return { sections, maxP, conflicts, conflictTotal, repeats, repeatTotal, tBusy, tCounts, tDetails };
+      }
+
+      function renderControls() {
+        document.getElementById("schoolNameHomeInput").value = state.schoolName || "";
+        document.getElementById("schoolNameInput").value = state.schoolName || "";
+        document.getElementById("teacherCountInput").value = state.teacherCount;
+        document.getElementById("shiftSelect").value = state.shiftMode;
+        document.getElementById("preModeHomeSelect").value = state.preMode || "2_plus_upper";
+        document.getElementById("preModeSelect").value = state.preMode || "2_plus_upper";
+        document.getElementById("hmMaxHomeSelect").value = String(state.hmMax);
+        document.getElementById("hmMaxSelect").value = String(state.hmMax);
+        document.getElementById("academicYearInput").value = state.academicYear || "২০২৬";
+        document.getElementById("integratedTextInput").value = state.integratedText || DEFAULT_INTEGRATED;
+        document.getElementById("chkSmartPreLoad").checked = state.smartPreLoad !== false;
+        document.getElementById("fontSelect").value = state.fontChoice || "system";
+        document.getElementById("customFontInput").value = state.customFontName || "";
+
+        document.getElementById("gradeGrid").innerHTML = GRADES.map((g) => {
+          const b = Number(state.branches[g.key]) || 0;
+          const p = Number(state.periods[g.key]) || 4;
+          return `
+            <div class="grade-input-box">
+              <div class="g-name">${g.name}</div>
+              <label for="branch_${g.key}">শাখা সংখ্যা</label>
+              <select id="branch_${g.key}" onchange="onMainInputChange()">
+                <option value="0" ${b === 0 ? "selected" : ""}>০টি</option>
+                <option value="1" ${b === 1 ? "selected" : ""}>১টি</option>
+                <option value="2" ${b === 2 ? "selected" : ""}>২টি</option>
+                <option value="3" ${b === 3 ? "selected" : ""}>৩টি</option>
+              </select>
+              <label for="period_${g.key}">পিরিয়ড</label>
+              <select id="period_${g.key}" onchange="onMainInputChange()">
+                ${[2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${p === n ? "selected" : ""}>${toBn(n)}টি</option>`).join("")}
+              </select>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        applyFontVar();
+        renderControls();
+        const info = analyzeRoutine();
+        const shiftText = state.shiftMode === "double" ? "২ শিফট" : "১ শিফট";
+        const intText = (state.integratedText || "").trim() || DEFAULT_INTEGRATED;
+        const sName = state.schoolName || "সরকারি প্রাথমিক বিদ্যালয়";
+        const sYear = state.academicYear || "২০২৬";
+
+        document.getElementById("bannerSchoolName").textContent = sName;
+        document.getElementById("bannerYear").textContent = sYear;
+        document.getElementById("bannerShift").textContent = shiftText;
+        document.getElementById("bannerSchoolNamePage2").textContent = sName;
+        document.getElementById("bannerYearPage2").textContent = sYear;
+        document.getElementById("bannerShiftPage2").textContent = shiftText;
+
+        const pill = document.getElementById("topStatusPill");
+        const banner = document.getElementById("conflictBanner");
+        if (info.conflictTotal === 0 && info.repeatTotal === 0) {
+          pill.className = "status-pill";
+          pill.textContent = "✓ কনফ্লিক্ট: ০ টি";
+          banner.classList.remove("show");
+        } else {
+          pill.className = "status-pill has-conflict";
+          pill.textContent = `⚠ কনফ্লিক্ট: ${toBn(info.conflictTotal)} | পুনরাবৃত্তি: ${toBn(info.repeatTotal)}`;
+          const msgs = [];
+          if (info.conflictTotal > 0) {
+            msgs.push(`একই পিরিয়ডে ডাবল ক্লাস (${toBn(info.conflictTotal)}টি)`);
+          }
+          if (info.repeatTotal > 0) {
+            msgs.push(`একই শাখায় একই শিক্ষক একাধিকবার (${toBn(info.repeatTotal)}টি)`);
+          }
+          banner.textContent = `⚠ সতর্কতা: ${msgs.join(" এবং ")}। চিহ্নিত ঘরে ক্লিক করে শিক্ষক বদলে দিন।`;
+          banner.classList.add("show");
+        }
+
+        // রুটিন টেবিল (পেজ ১)
+        let html = "<thead><tr><th style='width:155px;'>শ্রেণি ও শাখা</th>";
+        for (let p = 1; p <= info.maxP; p++) {
+          html += `<th>${toBnOrd(p)} পিরিয়ড</th>`;
+        }
+        html += "</tr></thead><tbody>";
+
+        if (info.sections.length === 0) {
+          html += `<tr><td colspan='${info.maxP + 1}' style='padding:16px; color:var(--muted);'>কোনো শাখা নির্বাচন করা হয়নি।</td></tr>`;
+        } else {
+          info.sections.forEach((sec) => {
+            html += `<tr><td class="grade-cell">${sec.label}</td>`;
+            for (let p = 0; p < info.maxP; p++) {
+              if (p >= sec.periods) {
+                html += `<td><span class="empty-cell">—</span></td>`;
+              } else {
+                const ck = `${sec.key}_${p}`;
+                const cell = state.routine[ck] || { subject: "বাংলা", teacherId: 0 };
+                const teacher = state.teachers[cell.teacherId] || state.teachers[0];
+                const isConf = info.conflicts.has(ck);
+                const isRep = !isConf && info.repeats.has(ck);
+                const extra = sec.level === "low" && p === 3 && sec.periods >= 4
+                  ? `<span class="integrated-pill">${esc(intText)}</span>`
+                  : "";
+                const flag = isConf
+                  ? `<span class="flag-tag">ডাবল ক্লাস!</span>`
+                  : isRep
+                    ? `<span class="flag-tag repeat">একই শাখায় পুনরায়</span>`
+                    : "";
+                html += `
+                  <td class="editable-cell ${isConf ? "conflict-cell" : isRep ? "repeat-cell" : ""}" onclick="openEditModal('${ck}', '${sec.label}', ${p + 1})">
+                    <span class="subj-badge">${esc(cell.subject)}</span>
+                    ${extra}
+                    <span class="teacher-name">${esc(teacher ? teacher.name : "")}</span>
+                    ${flag}
+                  </td>
+                `;
+              }
+            }
+            html += "</tr>";
+          });
+        }
+        html += "</tbody>";
+        document.getElementById("routineTable").innerHTML = html;
+
+        document.getElementById("integratedFooterNote").innerHTML =
+          `<strong>১ম–২য় শ্রেণির ৪র্থ পিরিয়ড (সমন্বিত ও সহ-পাঠ্যক্রমিক বিষয়):</strong> ${esc(intText)}।`;
+
+        // শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট টেবিল (পেজ ২)
+        let nHtml = `
+          <thead>
+            <tr>
+              <th style="width:52px;">ক্রমিক</th>
+              <th style="width:190px;">শিক্ষকের নাম</th>
+              <th style="width:82px;">মোট ক্লাস</th>
+              <th>কোন পিরিয়ডে কোন শ্রেণি/শাখা ও বিষয়</th>
+              <th style="width:155px;">বিরতি (ফাঁকা পিরিয়ড)</th>
+            </tr>
+          </thead>
+          <tbody>
+        `;
+        state.teachers.forEach((t, idx) => {
+          const items = info.tDetails[t.id] || [];
+          const busy = info.tBusy[t.id] || new Set();
+          const breaks = [];
+          for (let p = 0; p < info.maxP; p++) {
+            if (!busy.has(p)) breaks.push(toBnOrd(p + 1));
+          }
+          const classText = items.length
+            ? items.map((d) => `${toBnOrd(d.period)}: ${esc(d.gradeLabel)} (${esc(d.subject)})`).join(" | ")
+            : "কোনো ক্লাস নেই";
+          const breakText = breaks.length ? breaks.join(", ") : "নেই";
+
+          nHtml += `
+            <tr>
+              <td><strong>${toBn(idx + 1)}</strong></td>
+              <td style="text-align:left; font-weight:700;">${esc(t.name)}</td>
+              <td><strong>${toBn(items.length)}টি</strong></td>
+              <td style="text-align:left;">${classText}</td>
+              <td>${breakText}</td>
+            </tr>
+          `;
+        });
+        nHtml += "</tbody>";
+        document.getElementById("teacherNotesPrintTable").innerHTML = nHtml;
+
+        // শিক্ষক ও নোট ট্যাব (এডিটযোগ্য)
+        let tHtml = `
+          <thead>
+            <tr>
+              <th style="width:55px;">ক্রমিক</th>
+              <th style="width:220px;">শিক্ষকের নাম (এডিটযোগ্য)</th>
+              <th style="width:95px;">মোট ক্লাস</th>
+              <th>পিরিয়ডভিত্তিক শ্রেণি ও বিষয় নোট</th>
+              <th style="width:170px;">বিরতি (ফাঁকা পিরিয়ড)</th>
+            </tr>
+          </thead>
+          <tbody>
+        `;
+        state.teachers.forEach((t, idx) => {
+          const items = info.tDetails[t.id] || [];
+          const busy = info.tBusy[t.id] || new Set();
+          const breaks = [];
+          for (let p = 0; p < info.maxP; p++) {
+            if (!busy.has(p)) breaks.push(toBnOrd(p + 1));
+          }
+          const classText = items.length
+            ? items.map((d) => `${toBnOrd(d.period)}: ${esc(d.gradeLabel)} (${esc(d.subject)})`).join(", ")
+            : "কোনো ক্লাস নেই";
+          const brkHtml = breaks.length
+            ? breaks.map((b) => `<span class="break-chip">${b}</span>`).join(" ")
+            : `<span style="color:var(--muted); font-size:12px;">বিরতি নেই</span>`;
+
+          tHtml += `
+            <tr>
+              <td><strong>${toBn(idx + 1)}</strong></td>
+              <td><input type="text" value="${esc(t.name)}" onchange="onTeacherNameChange(${idx}, this.value)" style="min-height:42px; font-weight:700;" /></td>
+              <td><strong>${toBn(items.length)}টি</strong></td>
+              <td style="text-align:left; font-size:12.5px;">${classText}</td>
+              <td style="text-align:left;">${brkHtml}</td>
+            </tr>
+          `;
+        });
+        tHtml += "</tbody>";
+        document.getElementById("teachersTable").innerHTML = tHtml;
+      }
+
+      window.onTeacherNameChange = function (idx, val) {
+        const clean = String(val || "").trim();
+        if (clean && state.teachers[idx]) {
+          state.teachers[idx].name = clean;
+          persist();
+          renderAll();
+          notify("শিক্ষকের নাম সেভ হয়েছে");
+        }
+      };
+
+      window.openEditModal = function (ck, gradeLabel, periodNum) {
+        editingCellKey = ck;
+        const cell = state.routine[ck] || { subject: "বাংলা", teacherId: 0 };
+        document.getElementById("editModalTitle").textContent = `${gradeLabel} — ${toBnOrd(periodNum)} পিরিয়ড`;
+        const pool = periodNum === 1 ? CORE_P1 : ALL_SUBJECTS;
+        document.getElementById("editSubjectSelect").innerHTML = pool
+          .map((s) => `<option value="${s}" ${s === cell.subject ? "selected" : ""}>${s}</option>`)
+          .join("");
+        document.getElementById("editTeacherSelect").innerHTML = state.teachers
+          .map((t) => `<option value="${t.id}" ${t.id === cell.teacherId ? "selected" : ""}>${esc(t.name)}</option>`)
+          .join("");
+        document.getElementById("editModal").classList.add("open");
+      };
+
+      window.closeEditModal = function () {
+        editingCellKey = null;
+        document.getElementById("editModal").classList.remove("open");
+      };
+
+      window.saveEditModal = function () {
+        if (!editingCellKey) return;
+        state.routine[editingCellKey] = {
+          subject: document.getElementById("editSubjectSelect").value,
+          teacherId: Number(document.getElementById("editTeacherSelect").value)
+        };
+        persist();
+        closeEditModal();
+        renderAll();
+        notify("পিরিয়ড আপডেট হয়েছে");
+      };
+
+      window.openResetModal = function () {
+        document.getElementById("resetModal").classList.add("open");
+      };
+
+      window.closeResetModal = function () {
+        document.getElementById("resetModal").classList.remove("open");
+      };
+
+      window.confirmReset = function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        state = defaultState();
+        runSolver();
+        persist();
+        closeResetModal();
+        renderAll();
+        goHome();
+        notify("ডিফল্ট অবস্থায় রিসেট হয়েছে");
+      };
+
+      window.safePrint = function () {
+        try {
+          window.print();
+          notify("প্রিন্ট ডায়ালগ খোলা হয়েছে। কাজ না করলে পাশের ডাউনলোড বাটনটি চাপুন।");
+        } catch (e) {
+          notify("সরাসরি প্রিন্ট ব্লক আছে—‘📥 প্রিন্ট ফাইল ডাউনলোড (PDF)’ বাটনটি চাপুন।");
+        }
+      };
+
+      window.downloadPrintableFile = function () {
+        try {
+          const routineTableHtml = document.getElementById("routineTable").outerHTML;
+          const notesTableHtml = document.getElementById("teacherNotesPrintTable").outerHTML;
+          const schoolName = esc(state.schoolName || "সরকারি প্রাথমিক বিদ্যালয়");
+          const year = esc(state.academicYear || "২০২৬");
+          const shiftText = state.shiftMode === "double" ? "২ শিফট" : "১ শিফট";
+          const intText = esc((state.integratedText || "").trim() || DEFAULT_INTEGRATED);
+          const fontStack = getActiveFontStack();
+
+          const docHtml = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${schoolName} - দৈনিক ক্লাস রুটিন ও শিক্ষক নোট</title>
+  <style>
+    @page { size: A4 landscape; margin: 8mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font-family: ${fontStack}; color: #000; background: #fff; }
+    .bar { text-align: center; margin-bottom: 12px; }
+    .bar button { padding: 10px 20px; font-size: 14px; font-weight: 700; background: #0f766e; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    .head { text-align: center; margin-bottom: 10px; }
+    .head h2 { margin: 0; font-size: 20px; }
+    .head p { margin: 2px 0; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-family: ${fontStack}; }
+    th, td { border: 1px solid #000; padding: 5px 4px; text-align: center; vertical-align: middle; font-size: 10.5px; }
+    th { background: #f1f5f9; font-weight: 700; }
+    td.grade-cell { font-weight: 700; text-align: left; padding-left: 8px; white-space: nowrap; background: #f8fafc; }
+    .subj-badge { font-weight: 700; display: block; }
+    .integrated-pill { display: block; font-size: 8.5px; margin-top: 2px; }
+    .teacher-name { display: block; font-size: 10px; margin-top: 2px; }
+    .flag-tag { display: none !important; }
+    .note { margin-top: 8px; padding: 6px 8px; border: 1px solid #000; font-size: 10px; }
+    .sign { display: flex; justify-content: space-between; margin-top: 28px; padding: 0 24px; font-weight: 700; font-size: 12px; }
+    .page-break { page-break-before: always; break-before: page; margin-top: 24px; }
+    @media print {
+      body { padding: 0; }
+      .bar { display: none !important; }
+      .page-break { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar"><button type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ করুন (২ পেজ)</button></div>
+
+  <!-- পেজ ১: দৈনিক ক্লাস রুটিন -->
+  <section>
+    <div class="head">
+      <h2>${schoolName}</h2>
+      <p><strong>দৈনিক ক্লাস রুটিন</strong> — শিক্ষাবর্ষ: ${year} (${shiftText})</p>
+    </div>
+    ${routineTableHtml}
+    <div class="note"><strong>১ম–২য় শ্রেণির ৪র্থ পিরিয়ড (সমন্বিত ও সহ-পাঠ্যক্রমিক বিষয়):</strong> ${intText}।</div>
+    <div class="sign"><div>রুটিন প্রস্তুতকারক</div><div>প্রধান শিক্ষকের স্বাক্ষর ও সিল</div></div>
+  </section>
+
+  <!-- পেজ ২: শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট -->
+  <section class="page-break">
+    <div class="head">
+      <h2>${schoolName}</h2>
+      <p><strong>শিক্ষকভিত্তিক পিরিয়ড ও শ্রেণি নোট</strong> — শিক্ষাবর্ষ: ${year} (${shiftText})</p>
+    </div>
+    ${notesTableHtml}
+    <div class="sign"><div>রুটিন প্রস্তুতকারক</div><div>প্রধান শিক্ষকের স্বাক্ষর ও সিল</div></div>
+  </section>
+
+  <script>window.onload = function(){ setTimeout(function(){ try{ window.print(); }catch(e){} }, 300); };<\/script>
+</body>
+</html>`;
+
+          const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "daily-class-routine-2pages-A4.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          notify("২ পেজের প্রিন্ট-রেডি ফাইল ডাউনলোড হয়েছে! ওপেন করে PDF সেভ করুন।");
+        } catch (err) {
+          notify("ফাইল ডাউনলোড করা যায়নি, ব্রাউজার থেকে প্রিন্ট চেষ্টা করুন।");
+        }
+      };
+
+      function init() {
+        restore();
+        if (!state.routine || Object.keys(state.routine).length === 0) {
+          runSolver();
+          persist();
+        }
+        renderAll();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
